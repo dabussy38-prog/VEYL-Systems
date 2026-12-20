@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="cadence_obsidian">#FF090A0F</color>
+    <color name="cadence_charcoal">#FF12141E</color>
+    <color name="cadence_violet">#FF8B5CF6</color>
+    <color name="cadence_blue">#FF3B82F6</color>
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+</resources>

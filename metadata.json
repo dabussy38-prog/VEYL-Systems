@@ -1,0 +1,6 @@
+{
+  "name": "Cadence",
+  "description": "Offline-first daily routine planner, task manager, smart scheduler, sleep tracker, and real Android alarm clock.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
