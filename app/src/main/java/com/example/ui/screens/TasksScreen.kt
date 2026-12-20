@@ -1,7 +1,10 @@
 package com.example.ui.screens
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -15,6 +18,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
@@ -48,6 +52,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
@@ -60,7 +65,9 @@ import com.example.domain.model.TaskPriority
 import com.example.domain.time.DateTimeUtils
 import com.example.ui.components.CadenceCard
 import com.example.ui.components.DatePickerModal
+import com.example.ui.components.SectionEyebrow
 import com.example.ui.components.TimePickerModal
+import com.example.ui.components.VerticalAccentBar
 import com.example.ui.theme.AmberGold
 import com.example.ui.theme.CobaltBlue
 import com.example.ui.theme.CoralRed
@@ -105,8 +112,8 @@ fun TasksScreen(
         modifier = Modifier
             .fillMaxSize()
             .testTag("tasks_screen"),
-        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 96.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+        contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 16.dp, bottom = 104.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         item {
             Row(
@@ -115,26 +122,34 @@ fun TasksScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Column {
-                    Text("Tasks & Homework", style = MaterialTheme.typography.headlineMedium)
                     val overdueCount = state.tasks.count { isTaskOverdue(it) }
-                    Text(
-                        text = "${state.tasks.count { !it.isCompleted }} open • $overdueCount overdue",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = if (overdueCount > 0) CoralRed else MaterialTheme.colorScheme.onSurfaceVariant
+                    SectionEyebrow(
+                        text = "${state.tasks.count { !it.isCompleted }} OPEN • $overdueCount OVERDUE",
+                        color = if (overdueCount > 0) CoralRed else MaterialTheme.colorScheme.secondary
                     )
+                    Text("Tasks & Homework", style = MaterialTheme.typography.displaySmall)
                 }
-                Button(
-                    onClick = onCreateTask,
-                    modifier = Modifier.testTag("add_task_button")
+                Surface(
+                    shape = CircleShape,
+                    color = Color.Transparent,
+                    modifier = Modifier
+                        .clip(CircleShape)
+                        .background(Brush.linearGradient(listOf(CobaltBlue, ElectricViolet)))
+                        .clickable(onClick = onCreateTask)
+                        .testTag("add_task_button")
                 ) {
-                    Icon(Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(18.dp))
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Text("Add Task")
+                    Row(
+                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(Icons.Rounded.Add, contentDescription = null, tint = Color.White, modifier = Modifier.size(18.dp))
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text("Add Task", style = MaterialTheme.typography.labelLarge, color = Color.White)
+                    }
                 }
             }
         }
 
-        // Filter row
         item {
             Row(
                 modifier = Modifier.horizontalScroll(rememberScrollState()),
@@ -155,7 +170,6 @@ fun TasksScreen(
             }
         }
 
-        // Category row
         item {
             Row(
                 modifier = Modifier.horizontalScroll(rememberScrollState()),
@@ -182,12 +196,21 @@ fun TasksScreen(
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(vertical = 18.dp),
+                            .padding(vertical = 20.dp),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
-                        Icon(Icons.Rounded.TaskAlt, contentDescription = null, tint = CobaltBlue, modifier = Modifier.size(34.dp))
-                        Spacer(modifier = Modifier.height(8.dp))
+                        Box(
+                            modifier = Modifier
+                                .size(50.dp)
+                                .clip(CircleShape)
+                                .background(CobaltBlue.copy(alpha = 0.14f)),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(Icons.Rounded.TaskAlt, contentDescription = null, tint = CobaltBlue, modifier = Modifier.size(26.dp))
+                        }
+                        Spacer(modifier = Modifier.height(10.dp))
                         Text("No matching tasks", style = MaterialTheme.typography.titleMedium)
+                        Spacer(modifier = Modifier.height(4.dp))
                         Text(
                             "Create tasks with deadlines, priorities, subtasks, and optional reminders.",
                             style = MaterialTheme.typography.bodyMedium,
@@ -209,26 +232,29 @@ fun TasksScreen(
                 CadenceCard(
                     onClick = { onEditTask(task) },
                     borderColor = when {
-                        overdue -> CoralRed.copy(alpha = 0.65f)
+                        overdue -> CoralRed.copy(alpha = 0.55f)
                         task.isCompleted -> MintGreen.copy(alpha = 0.35f)
-                        else -> MaterialTheme.colorScheme.outlineVariant
+                        else -> null
                     },
+                    contentPadding = PaddingValues(start = 12.dp, end = 6.dp, top = 12.dp, bottom = 12.dp),
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         verticalAlignment = Alignment.Top
                     ) {
+                        VerticalAccentBar(
+                            color = if (task.isCompleted) MintGreen else priorityColor,
+                            height = 46.dp
+                        )
+                        Spacer(modifier = Modifier.width(6.dp))
                         Checkbox(
                             checked = task.isCompleted,
                             onCheckedChange = { onToggleTask(task) },
                             modifier = Modifier.testTag("task_checkbox_${task.id}")
                         )
                         Column(modifier = Modifier.weight(1f)) {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(8.dp)
-                            ) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
                                 Text(
                                     text = task.title,
                                     style = MaterialTheme.typography.titleMedium,
@@ -253,38 +279,38 @@ fun TasksScreen(
                             ) {
                                 Surface(
                                     color = priorityColor.copy(alpha = 0.16f),
-                                    shape = MaterialTheme.shapes.small
+                                    shape = CircleShape
                                 ) {
                                     Text(
                                         text = task.priority.label,
                                         style = MaterialTheme.typography.labelMedium,
                                         color = priorityColor,
                                         fontWeight = FontWeight.SemiBold,
-                                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
+                                        modifier = Modifier.padding(horizontal = 9.dp, vertical = 3.dp)
                                     )
                                 }
                                 Surface(
                                     color = Color(task.colorArgb).copy(alpha = 0.16f),
-                                    shape = MaterialTheme.shapes.small
+                                    shape = CircleShape
                                 ) {
                                     Text(
                                         text = task.categoryName,
                                         style = MaterialTheme.typography.labelMedium,
                                         color = Color(task.colorArgb),
-                                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
+                                        modifier = Modifier.padding(horizontal = 9.dp, vertical = 3.dp)
                                     )
                                 }
                                 if (overdue) {
                                     Surface(
                                         color = CoralRed.copy(alpha = 0.18f),
-                                        shape = MaterialTheme.shapes.small
+                                        shape = CircleShape
                                     ) {
                                         Text(
                                             text = "OVERDUE",
                                             style = MaterialTheme.typography.labelMedium,
                                             color = CoralRed,
                                             fontWeight = FontWeight.Bold,
-                                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
+                                            modifier = Modifier.padding(horizontal = 9.dp, vertical = 3.dp)
                                         )
                                     }
                                 }
@@ -329,8 +355,8 @@ fun TasksScreen(
                                     progress = { subProgress },
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .height(4.dp)
-                                        .clip(MaterialTheme.shapes.small)
+                                        .height(5.dp)
+                                        .clip(CircleShape)
                                 )
                                 Spacer(modifier = Modifier.height(4.dp))
                                 task.subtasks.forEach { sub ->
@@ -412,6 +438,7 @@ fun TaskEditorSheet(
                 },
                 label = { Text("Task title *") },
                 singleLine = true,
+                shape = MaterialTheme.shapes.medium,
                 modifier = Modifier
                     .fillMaxWidth()
                     .testTag("task_title_input")
@@ -424,6 +451,7 @@ fun TaskEditorSheet(
                 value = description,
                 onValueChange = { description = it },
                 label = { Text("Details (optional)") },
+                shape = MaterialTheme.shapes.medium,
                 modifier = Modifier.fillMaxWidth()
             )
 
@@ -504,7 +532,6 @@ fun TaskEditorSheet(
                 }
             }
 
-            // Subtasks builder
             Text("Subtasks", style = MaterialTheme.typography.labelLarge)
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -516,6 +543,7 @@ fun TaskEditorSheet(
                     onValueChange = { newSubtaskTitle = it },
                     label = { Text("Add subtask") },
                     singleLine = true,
+                    shape = MaterialTheme.shapes.medium,
                     modifier = Modifier.weight(1f)
                 )
                 Button(

@@ -26,6 +26,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -44,6 +45,7 @@ import androidx.compose.ui.unit.dp
 import com.example.domain.model.ThemeMode
 import com.example.ui.components.CadenceCard
 import com.example.ui.components.PermissionStatusCard
+import com.example.ui.components.SectionEyebrow
 import com.example.ui.theme.CoralRed
 import com.example.ui.viewmodel.CadenceUiState
 import java.text.SimpleDateFormat
@@ -82,17 +84,19 @@ fun SettingsScreen(
         modifier = Modifier
             .fillMaxSize()
             .testTag("settings_screen"),
-        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 96.dp),
+        contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 16.dp, bottom = 104.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         item {
-            Text("Settings & Data", style = MaterialTheme.typography.headlineMedium)
+            Column {
+                SectionEyebrow("PREFERENCES & DATA")
+                Text("Settings", style = MaterialTheme.typography.displaySmall)
+            }
         }
 
-        // Theme & Display
         item {
             CadenceCard(modifier = Modifier.fillMaxWidth()) {
-                Text("Appearance", style = MaterialTheme.typography.titleLarge)
+                SectionEyebrow("APPEARANCE")
                 Spacer(modifier = Modifier.height(10.dp))
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -112,6 +116,8 @@ fun SettingsScreen(
                     }
                 }
                 Spacer(modifier = Modifier.height(10.dp))
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f))
+                Spacer(modifier = Modifier.height(10.dp))
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -126,16 +132,14 @@ fun SettingsScreen(
             }
         }
 
-        // Android Permissions
         item {
             PermissionStatusCard(onPermissionsUpdated = onPermissionsUpdated)
         }
 
-        // Notification & Alarm Defaults
         item {
             CadenceCard(modifier = Modifier.fillMaxWidth()) {
-                Text("Notifications & Defaults", style = MaterialTheme.typography.titleLarge)
-                Spacer(modifier = Modifier.height(10.dp))
+                SectionEyebrow("NOTIFICATIONS & DEFAULTS")
+                Spacer(modifier = Modifier.height(12.dp))
 
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -159,7 +163,10 @@ fun SettingsScreen(
                     )
                 }
 
-                Spacer(modifier = Modifier.height(8.dp))
+                Spacer(modifier = Modifier.height(10.dp))
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f))
+                Spacer(modifier = Modifier.height(10.dp))
+
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -179,7 +186,7 @@ fun SettingsScreen(
                     )
                 }
 
-                Spacer(modifier = Modifier.height(8.dp))
+                Spacer(modifier = Modifier.height(10.dp))
                 Text("Default Reminder Before Activity", style = MaterialTheme.typography.labelLarge)
                 Row(
                     modifier = Modifier.horizontalScroll(rememberScrollState()),
@@ -222,17 +229,16 @@ fun SettingsScreen(
             }
         }
 
-        // Export / Import & Local Backup / Restore
         item {
             CadenceCard(modifier = Modifier.fillMaxWidth()) {
-                Text("Backup, Export & Restore", style = MaterialTheme.typography.titleLarge)
-                Spacer(modifier = Modifier.height(4.dp))
+                SectionEyebrow("LOCAL BACKUP & PORTABILITY")
+                Spacer(modifier = Modifier.height(6.dp))
                 Text(
                     text = "All data stays offline on your device. Save a local snapshot or export a portable JSON file.",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
-                Spacer(modifier = Modifier.height(12.dp))
+                Spacer(modifier = Modifier.height(14.dp))
 
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -246,7 +252,7 @@ fun SettingsScreen(
                     ) {
                         Icon(Icons.Rounded.Backup, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(modifier = Modifier.width(6.dp))
-                        Text("Local Backup")
+                        Text("Backup")
                     }
                     OutlinedButton(
                         onClick = onRestoreLocalBackup,
@@ -271,7 +277,7 @@ fun SettingsScreen(
                     )
                 }
 
-                Spacer(modifier = Modifier.height(12.dp))
+                Spacer(modifier = Modifier.height(10.dp))
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(10.dp)
@@ -300,13 +306,19 @@ fun SettingsScreen(
             }
         }
 
-        // Danger Zone: Reset Data
         item {
             CadenceCard(
                 borderColor = CoralRed.copy(alpha = 0.45f),
+                containerColor = CoralRed.copy(alpha = 0.06f),
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Text("Reset Application Data", style = MaterialTheme.typography.titleLarge, color = CoralRed)
+                SectionEyebrow("DANGER ZONE", color = CoralRed)
+                Spacer(modifier = Modifier.height(6.dp))
+                Text(
+                    text = "Reset Application Data",
+                    style = MaterialTheme.typography.titleMedium,
+                    color = CoralRed
+                )
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
                     text = "Deletes all activities, completion history, tasks, custom categories, and cancels all scheduled alarms.",

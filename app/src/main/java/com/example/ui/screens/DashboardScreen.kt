@@ -2,6 +2,7 @@ package com.example.ui.screens
 
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -29,13 +30,10 @@ import androidx.compose.material.icons.rounded.EventAvailable
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.Notifications
 import androidx.compose.material.icons.rounded.RadioButtonUnchecked
-import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.TaskAlt
-import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -55,6 +53,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.example.alarm.NotificationHelper
 import com.example.domain.model.ActivityInstance
 import com.example.domain.model.RoutineActivity
@@ -64,7 +63,9 @@ import com.example.domain.time.DateTimeUtils
 import com.example.ui.components.CadenceCard
 import com.example.ui.components.ColorDot
 import com.example.ui.components.PermissionStatusCard
+import com.example.ui.components.SectionEyebrow
 import com.example.ui.components.SectionHeader
+import com.example.ui.components.VerticalAccentBar
 import com.example.ui.theme.CobaltBlue
 import com.example.ui.theme.CoralRed
 import com.example.ui.theme.ElectricViolet
@@ -96,7 +97,7 @@ fun DashboardScreen(
     val rawProgress = (completedActivitiesToday.toFloat() / progressTarget).coerceIn(0f, 1f)
     val animatedProgress by animateFloatAsState(
         targetValue = rawProgress,
-        animationSpec = tween(450),
+        animationSpec = tween(500),
         label = "daily_progress"
     )
 
@@ -107,48 +108,63 @@ fun DashboardScreen(
         modifier = Modifier
             .fillMaxSize()
             .testTag("dashboard_screen"),
-        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 96.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+        contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 16.dp, bottom = 104.dp),
+        verticalArrangement = Arrangement.spacedBy(18.dp)
     ) {
-        // Date Header
+        // Editorial Date Header
         item {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Column {
+                Column(modifier = Modifier.weight(1f)) {
+                    SectionEyebrow(DateTimeUtils.formatDateFull(state.todayEpochDay))
+                    Spacer(modifier = Modifier.height(2.dp))
                     Text(
-                        text = "Today",
-                        style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.primary
-                    )
-                    Text(
-                        text = DateTimeUtils.formatDateFull(state.todayEpochDay),
-                        style = MaterialTheme.typography.headlineMedium,
+                        text = "Today's Cadence",
+                        style = MaterialTheme.typography.displaySmall,
                         color = MaterialTheme.colorScheme.onBackground,
                         modifier = Modifier.testTag("dashboard_date_header")
                     )
                 }
-                Button(
-                    onClick = onQuickAddActivity,
-                    modifier = Modifier.testTag("dashboard_quick_add_button")
+                Surface(
+                    shape = CircleShape,
+                    color = Color.Transparent,
+                    modifier = Modifier
+                        .clip(CircleShape)
+                        .background(Brush.linearGradient(listOf(ElectricViolet, CobaltBlue)))
+                        .clickable(onClick = onQuickAddActivity)
+                        .testTag("dashboard_quick_add_button")
                 ) {
-                    Icon(Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(18.dp))
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Text("Quick Add")
+                    Row(
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 11.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(
+                            Icons.Rounded.Add,
+                            contentDescription = null,
+                            tint = Color.White,
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text(
+                            "New Block",
+                            style = MaterialTheme.typography.labelLarge,
+                            color = Color.White
+                        )
+                    }
                 }
             }
         }
 
-        // Permission banner if missing
         if (!hasNotif || !hasExact) {
             item {
                 PermissionStatusCard(onPermissionsUpdated = onPermissionsUpdated)
             }
         }
 
-        // Next Upcoming Activity + Live Countdown Hero
+        // Next Upcoming Hero Instrument
         item {
             NextActivityHeroCard(
                 nextInstance = state.nextUpcomingInstance,
@@ -160,144 +176,161 @@ fun DashboardScreen(
             )
         }
 
-        // Daily Progress + Task Summary Row
+        // Bento Progress + Sleep Row
         item {
-            CadenceCard(modifier = Modifier.fillMaxWidth()) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Box(
-                        modifier = Modifier.size(84.dp),
-                        contentAlignment = Alignment.Center
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                CadenceCard(modifier = Modifier.fillMaxWidth()) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
-                        val trackColor = MaterialTheme.colorScheme.surfaceContainerHighest
-                        Canvas(modifier = Modifier.fillMaxSize()) {
-                            val stroke = Stroke(width = 10.dp.toPx(), cap = StrokeCap.Round)
-                            drawArc(
-                                color = trackColor,
-                                startAngle = -90f,
-                                sweepAngle = 360f,
-                                useCenter = false,
-                                style = stroke
-                            )
-                            drawArc(
-                                brush = Brush.sweepGradient(listOf(ElectricViolet, CobaltBlue, ElectricViolet)),
-                                startAngle = -90f,
-                                sweepAngle = 360f * animatedProgress,
-                                useCenter = false,
-                                style = stroke
-                            )
-                        }
-                        Text(
-                            text = "${(animatedProgress * 100).toInt()}%",
-                            fontFamily = JetBrainsMono,
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold
-                        )
-                    }
-
-                    Spacer(modifier = Modifier.width(16.dp))
-
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = "Daily Progress",
-                            style = MaterialTheme.typography.titleLarge
-                        )
-                        Spacer(modifier = Modifier.height(4.dp))
-                        Text(
-                            text = "$completedActivitiesToday of $totalActivitiesToday activities done • Goal $goalTarget",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                        Spacer(modifier = Modifier.height(10.dp))
-                        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                            Surface(
-                                color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f),
-                                shape = MaterialTheme.shapes.small
-                            ) {
-                                Text(
-                                    text = "${pendingTasks.size} Tasks Left",
-                                    style = MaterialTheme.typography.labelMedium,
-                                    color = MaterialTheme.colorScheme.onPrimaryContainer,
-                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
-                                )
-                            }
-                            Surface(
-                                color = MintGreen.copy(alpha = 0.16f),
-                                shape = MaterialTheme.shapes.small
-                            ) {
-                                Text(
-                                    text = "${completedTasks.size} Done",
-                                    style = MaterialTheme.typography.labelMedium,
-                                    color = MintGreen,
-                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
-                                )
-                            }
-                        }
-                    }
-                }
-            }
-        }
-
-        // Sleep Snapshot Pill
-        item {
-            val sleep = state.preferences.sleepSchedule
-            val durationMin = DateTimeUtils.sleepDurationMinutes(sleep.bedtimeMinute, sleep.wakeUpMinute)
-            CadenceCard(
-                onClick = onOpenSleep,
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
                         Box(
-                            modifier = Modifier
-                                .size(40.dp)
-                                .clip(MaterialTheme.shapes.small)
-                                .background(CobaltBlue.copy(alpha = 0.16f)),
+                            modifier = Modifier.size(86.dp),
                             contentAlignment = Alignment.Center
                         ) {
-                            Icon(Icons.Rounded.Bedtime, contentDescription = null, tint = CobaltBlue)
+                            val trackColor = MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.65f)
+                            Canvas(modifier = Modifier.fillMaxSize()) {
+                                val strokeWidth = 9.dp.toPx()
+                                val stroke = Stroke(width = strokeWidth, cap = StrokeCap.Round)
+                                drawArc(
+                                    color = trackColor,
+                                    startAngle = -90f,
+                                    sweepAngle = 360f,
+                                    useCenter = false,
+                                    style = stroke
+                                )
+                                if (animatedProgress > 0f) {
+                                    drawArc(
+                                        color = ElectricViolet.copy(alpha = 0.22f),
+                                        startAngle = -90f,
+                                        sweepAngle = 360f * animatedProgress,
+                                        useCenter = false,
+                                        style = Stroke(width = strokeWidth + 6.dp.toPx(), cap = StrokeCap.Round)
+                                    )
+                                    drawArc(
+                                        brush = Brush.sweepGradient(listOf(ElectricViolet, CobaltBlue, ElectricViolet)),
+                                        startAngle = -90f,
+                                        sweepAngle = 360f * animatedProgress,
+                                        useCenter = false,
+                                        style = stroke
+                                    )
+                                }
+                            }
+                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                Text(
+                                    text = "${(animatedProgress * 100).toInt()}%",
+                                    fontFamily = JetBrainsMono,
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.Bold
+                                )
+                                Text(
+                                    text = "$completedActivitiesToday/$totalActivitiesToday",
+                                    fontFamily = JetBrainsMono,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
                         }
-                        Spacer(modifier = Modifier.width(12.dp))
-                        Column {
-                            Text("Sleep Window", style = MaterialTheme.typography.titleMedium)
+
+                        Spacer(modifier = Modifier.width(18.dp))
+
+                        Column(modifier = Modifier.weight(1f)) {
+                            SectionEyebrow("DAILY MOMENTUM")
+                            Spacer(modifier = Modifier.height(4.dp))
                             Text(
-                                text = "${DateTimeUtils.formatTime(sleep.bedtimeMinute, use24Hour)} → ${DateTimeUtils.formatTime(sleep.wakeUpMinute, use24Hour)}",
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                text = "$completedActivitiesToday of $goalTarget goal blocks",
+                                style = MaterialTheme.typography.titleMedium
                             )
+                            Spacer(modifier = Modifier.height(10.dp))
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Surface(
+                                    color = CobaltBlue.copy(alpha = 0.14f),
+                                    shape = CircleShape
+                                ) {
+                                    Text(
+                                        text = "${pendingTasks.size} Open Tasks",
+                                        style = MaterialTheme.typography.labelMedium,
+                                        color = CobaltBlue,
+                                        fontWeight = FontWeight.SemiBold,
+                                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
+                                    )
+                                }
+                                Surface(
+                                    color = MintGreen.copy(alpha = 0.14f),
+                                    shape = CircleShape
+                                ) {
+                                    Text(
+                                        text = "${completedTasks.size} Done",
+                                        style = MaterialTheme.typography.labelMedium,
+                                        color = MintGreen,
+                                        fontWeight = FontWeight.SemiBold,
+                                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
+                                    )
+                                }
+                            }
                         }
                     }
-                    Column(horizontalAlignment = Alignment.End) {
-                        Text(
-                            text = DateTimeUtils.formatDurationMinutes(durationMin),
-                            fontFamily = JetBrainsMono,
-                            style = MaterialTheme.typography.titleMedium,
-                            color = CobaltBlue
-                        )
-                        Text(
-                            text = if (sleep.wakeUpAlarmEnabled) "Wake alarm on" else "Wake alarm off",
-                            style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
+                }
+
+                // Compact Sleep Window Bento Strip
+                val sleep = state.preferences.sleepSchedule
+                val durationMin = DateTimeUtils.sleepDurationMinutes(sleep.bedtimeMinute, sleep.wakeUpMinute)
+                CadenceCard(
+                    onClick = onOpenSleep,
+                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Box(
+                                modifier = Modifier
+                                    .size(38.dp)
+                                    .clip(MaterialTheme.shapes.small)
+                                    .background(CobaltBlue.copy(alpha = 0.15f)),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Icon(Icons.Rounded.Bedtime, contentDescription = null, tint = CobaltBlue, modifier = Modifier.size(20.dp))
+                            }
+                            Spacer(modifier = Modifier.width(12.dp))
+                            Column {
+                                Text("Sleep Schedule", style = MaterialTheme.typography.titleMedium)
+                                Text(
+                                    text = "${DateTimeUtils.formatTime(sleep.bedtimeMinute, use24Hour)} → ${DateTimeUtils.formatTime(sleep.wakeUpMinute, use24Hour)}",
+                                    fontFamily = JetBrainsMono,
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                        }
+                        Surface(
+                            color = CobaltBlue.copy(alpha = 0.14f),
+                            shape = CircleShape
+                        ) {
+                            Text(
+                                text = DateTimeUtils.formatDurationMinutes(durationMin),
+                                fontFamily = JetBrainsMono,
+                                style = MaterialTheme.typography.labelLarge,
+                                color = CobaltBlue,
+                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
+                            )
+                        }
                     }
                 }
             }
         }
 
-        // Today's Activities
+        // Today's Timeline
         item {
             SectionHeader(
-                title = "Today's Activities",
-                subtitle = if (state.todayInstances.isEmpty()) "No routines scheduled for today" else "$totalActivitiesToday scheduled",
+                title = "Today's Timeline",
+                subtitle = if (state.todayInstances.isEmpty()) "Open schedule" else "$totalActivitiesToday activities planned",
                 action = {
                     TextButton(onClick = onOpenPlanner) {
-                        Text("Open Planner")
+                        Text("Full Planner")
                     }
                 }
             )
@@ -305,26 +338,35 @@ fun DashboardScreen(
 
         if (state.todayInstances.isEmpty()) {
             item {
-                CadenceCard(modifier = Modifier.fillMaxWidth()) {
+                CadenceCard(
+                    onClick = onQuickAddActivity,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(vertical = 12.dp),
+                            .padding(vertical = 18.dp),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
-                        Icon(
-                            imageVector = Icons.Rounded.EventAvailable,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(36.dp)
-                        )
-                        Spacer(modifier = Modifier.height(8.dp))
+                        Box(
+                            modifier = Modifier
+                                .size(52.dp)
+                                .clip(CircleShape)
+                                .background(ElectricViolet.copy(alpha = 0.14f)),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.EventAvailable,
+                                contentDescription = null,
+                                tint = ElectricViolet,
+                                modifier = Modifier.size(26.dp)
+                            )
+                        }
+                        Spacer(modifier = Modifier.height(12.dp))
+                        Text("Your day is wide open", style = MaterialTheme.typography.titleMedium)
+                        Spacer(modifier = Modifier.height(4.dp))
                         Text(
-                            text = "Your day is open",
-                            style = MaterialTheme.typography.titleMedium
-                        )
-                        Text(
-                            text = "Tap Quick Add to build your personal routine with smart conflict checks and real alarms.",
+                            text = "Tap to create your first routine block with smart conflict checks and real alarms.",
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -333,7 +375,7 @@ fun DashboardScreen(
             }
         } else {
             items(state.todayInstances, key = { "${it.activity.id}_${it.epochDay}" }) { instance ->
-                DashboardActivityRow(
+                TimelineActivityRow(
                     instance = instance,
                     use24Hour = use24Hour,
                     onToggleComplete = {
@@ -344,14 +386,14 @@ fun DashboardScreen(
             }
         }
 
-        // Tasks Snapshot
+        // Tasks Preview
         item {
             SectionHeader(
-                title = "Tasks & Deadlines",
+                title = "Priority Tasks",
                 subtitle = "${pendingTasks.size} remaining • ${completedTasks.size} completed",
                 action = {
                     TextButton(onClick = onOpenTasks) {
-                        Text("Manage All")
+                        Text("All Tasks")
                     }
                 }
             )
@@ -361,12 +403,20 @@ fun DashboardScreen(
             item {
                 CadenceCard(onClick = onOpenTasks, modifier = Modifier.fillMaxWidth()) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Rounded.TaskAlt, contentDescription = null, tint = MaterialTheme.colorScheme.secondary)
+                        Box(
+                            modifier = Modifier
+                                .size(38.dp)
+                                .clip(MaterialTheme.shapes.small)
+                                .background(CobaltBlue.copy(alpha = 0.14f)),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(Icons.Rounded.TaskAlt, contentDescription = null, tint = CobaltBlue, modifier = Modifier.size(20.dp))
+                        }
                         Spacer(modifier = Modifier.width(12.dp))
                         Column {
-                            Text("No tasks yet", style = MaterialTheme.typography.titleMedium)
+                            Text("No tasks tracked yet", style = MaterialTheme.typography.titleMedium)
                             Text(
-                                "Open Tasks to track assignments, priorities, subtasks, and deadlines.",
+                                "Add homework, deadlines, priorities, and subtasks.",
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -385,6 +435,8 @@ fun DashboardScreen(
                     )
                 CadenceCard(
                     onClick = onOpenTasks,
+                    borderColor = if (isOverdue) CoralRed.copy(alpha = 0.5f) else null,
+                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp),
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -414,13 +466,14 @@ fun DashboardScreen(
                         if (isOverdue) {
                             Surface(
                                 color = CoralRed.copy(alpha = 0.16f),
-                                shape = MaterialTheme.shapes.small
+                                shape = CircleShape
                             ) {
                                 Text(
                                     text = "Overdue",
                                     style = MaterialTheme.typography.labelMedium,
                                     color = CoralRed,
-                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                                    fontWeight = FontWeight.Bold,
+                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
                                 )
                             }
                         }
@@ -440,99 +493,113 @@ private fun NextActivityHeroCard(
     onCreateActivity: () -> Unit,
     onEditActivity: (RoutineActivity) -> Unit
 ) {
-    val gradient = Brush.linearGradient(
-        colors = listOf(
-            ElectricViolet.copy(alpha = 0.24f),
-            CobaltBlue.copy(alpha = 0.18f),
-            MaterialTheme.colorScheme.surfaceVariant
-        )
-    )
+    val shape = MaterialTheme.shapes.large
     Surface(
-        shape = MaterialTheme.shapes.large,
-        border = androidx.compose.foundation.BorderStroke(
+        shape = shape,
+        border = BorderStroke(
             1.dp,
-            ElectricViolet.copy(alpha = 0.45f)
+            Brush.linearGradient(
+                listOf(
+                    ElectricViolet.copy(alpha = 0.65f),
+                    CobaltBlue.copy(alpha = 0.45f),
+                    Color.Transparent
+                )
+            )
         ),
         color = Color.Transparent,
         modifier = Modifier
             .fillMaxWidth()
-            .clip(MaterialTheme.shapes.large)
-            .background(gradient)
+            .clip(shape)
+            .background(
+                Brush.linearGradient(
+                    listOf(
+                        ElectricViolet.copy(alpha = 0.20f),
+                        CobaltBlue.copy(alpha = 0.14f),
+                        MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.92f)
+                    )
+                )
+            )
             .clickable {
                 if (nextInstance != null) onEditActivity(nextInstance.activity)
                 else onCreateActivity()
             }
             .testTag("next_activity_hero")
     ) {
-        Column(modifier = Modifier.padding(18.dp)) {
+        Column(modifier = Modifier.padding(20.dp)) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(
-                        imageVector = Icons.Rounded.Schedule,
-                        contentDescription = null,
-                        tint = ElectricViolet,
-                        modifier = Modifier.size(18.dp)
+                    Box(
+                        modifier = Modifier
+                            .size(8.dp)
+                            .clip(CircleShape)
+                            .background(if (nextInstance != null) MintGreen else MaterialTheme.colorScheme.onSurfaceVariant)
                     )
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Text(
-                        text = "NEXT UPCOMING",
-                        style = MaterialTheme.typography.labelMedium,
-                        color = ElectricViolet,
-                        fontWeight = FontWeight.Bold
+                    Spacer(modifier = Modifier.width(8.dp))
+                    SectionEyebrow(
+                        text = if (nextInstance != null) "UP NEXT" else "SCHEDULE CLEAR",
+                        color = if (nextInstance != null) ElectricViolet else MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
-                if (nextInstance != null && nextTriggerMillis != null) {
+                if (nextInstance != null) {
                     Surface(
-                        color = MaterialTheme.colorScheme.background.copy(alpha = 0.65f),
-                        shape = MaterialTheme.shapes.small
+                        color = Color(nextInstance.activity.colorArgb).copy(alpha = 0.18f),
+                        shape = CircleShape
                     ) {
-                        Text(
-                            text = DateTimeUtils.formatCountdown(nextTriggerMillis - nowMillis),
-                            fontFamily = JetBrainsMono,
-                            style = MaterialTheme.typography.labelLarge,
-                            color = CobaltBlue,
-                            modifier = Modifier
-                                .padding(horizontal = 10.dp, vertical = 5.dp)
-                                .testTag("next_activity_countdown")
-                        )
+                        Row(
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            ColorDot(nextInstance.activity.colorArgb, sizeDp = 7)
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Text(
+                                text = nextInstance.activity.categoryName,
+                                style = MaterialTheme.typography.labelMedium,
+                                color = Color(nextInstance.activity.colorArgb),
+                                fontWeight = FontWeight.SemiBold
+                            )
+                        }
                     }
                 }
             }
 
-            Spacer(modifier = Modifier.height(10.dp))
+            Spacer(modifier = Modifier.height(14.dp))
 
-            if (nextInstance != null) {
+            if (nextInstance != null && nextTriggerMillis != null) {
                 val act = nextInstance.activity
+                Text(
+                    text = DateTimeUtils.formatCountdown(nextTriggerMillis - nowMillis),
+                    fontFamily = JetBrainsMono,
+                    fontSize = 36.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onBackground,
+                    modifier = Modifier.testTag("next_activity_countdown")
+                )
+                Spacer(modifier = Modifier.height(6.dp))
                 Text(
                     text = act.title,
                     style = MaterialTheme.typography.headlineSmall,
                     color = MaterialTheme.colorScheme.onBackground
                 )
-                Spacer(modifier = Modifier.height(6.dp))
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    ColorDot(act.colorArgb)
-                    Text(
-                        text = "${act.categoryName} • ${DateTimeUtils.formatTimeRange(act.startMinute, act.endMinute, use24Hour)}",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(
+                    text = "${DateTimeUtils.formatTimeRange(act.startMinute, act.endMinute, use24Hour)} • ${DateTimeUtils.formatDurationMinutes(act.durationMinutes)}",
+                    fontFamily = JetBrainsMono,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
             } else {
                 Text(
-                    text = "No upcoming activities left today",
-                    style = MaterialTheme.typography.titleLarge,
+                    text = "All caught up for today",
+                    style = MaterialTheme.typography.headlineSmall,
                     color = MaterialTheme.colorScheme.onBackground
                 )
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
-                    text = "Tap to schedule a new activity or adjust your routine.",
+                    text = "Tap to add a new routine block or inspect tomorrow's plan.",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -542,85 +609,106 @@ private fun NextActivityHeroCard(
 }
 
 @Composable
-private fun DashboardActivityRow(
+private fun TimelineActivityRow(
     instance: ActivityInstance,
     use24Hour: Boolean,
     onToggleComplete: () -> Unit,
     onClick: () -> Unit
 ) {
     val act = instance.activity
-    CadenceCard(
-        onClick = onClick,
-        borderColor = if (instance.isCompleted) MintGreen.copy(alpha = 0.35f) else MaterialTheme.colorScheme.outlineVariant,
-        modifier = Modifier.fillMaxWidth()
+    val accent = Color(act.colorArgb)
+
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically
+        // Left Time Column
+        Column(
+            modifier = Modifier.width(72.dp),
+            horizontalAlignment = Alignment.Start
         ) {
-            IconButton(
-                onClick = onToggleComplete,
-                modifier = Modifier.testTag("toggle_activity_${act.id}")
-            ) {
-                Icon(
-                    imageVector = if (instance.isCompleted) Icons.Rounded.CheckCircle else Icons.Rounded.RadioButtonUnchecked,
-                    contentDescription = if (instance.isCompleted) "Mark incomplete" else "Mark complete",
-                    tint = if (instance.isCompleted) MintGreen else Color(act.colorArgb)
-                )
-            }
+            Text(
+                text = DateTimeUtils.formatTime(act.startMinute, use24Hour),
+                fontFamily = JetBrainsMono,
+                style = MaterialTheme.typography.labelLarge,
+                color = if (instance.isCompleted) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onBackground
+            )
+            Text(
+                text = DateTimeUtils.formatDurationMinutes(act.durationMinutes),
+                fontFamily = JetBrainsMono,
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
 
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = act.title,
-                    style = MaterialTheme.typography.titleMedium,
-                    textDecoration = if (instance.isCompleted) TextDecoration.LineThrough else null,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-                Spacer(modifier = Modifier.height(2.dp))
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    Text(
-                        text = DateTimeUtils.formatTimeRange(act.startMinute, act.endMinute, use24Hour),
-                        fontFamily = JetBrainsMono,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    Text(
-                        text = act.categoryName,
-                        style = MaterialTheme.typography.labelMedium,
-                        color = Color(act.colorArgb)
-                    )
-                }
-            }
-
+        // Timeline Card
+        CadenceCard(
+            onClick = onClick,
+            borderColor = if (instance.isCompleted) MintGreen.copy(alpha = 0.35f) else null,
+            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 12.dp),
+            modifier = Modifier.weight(1f)
+        ) {
             Row(
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                if (act.flexibility == ScheduleFlexibility.FIXED) {
-                    Icon(
-                        imageVector = Icons.Rounded.Lock,
-                        contentDescription = "Fixed activity",
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.size(16.dp)
+                VerticalAccentBar(
+                    color = if (instance.isCompleted) MintGreen else accent,
+                    height = 38.dp
+                )
+                Spacer(modifier = Modifier.width(12.dp))
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = act.title,
+                        style = MaterialTheme.typography.titleMedium,
+                        textDecoration = if (instance.isCompleted) TextDecoration.LineThrough else null,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
                     )
+                    Spacer(modifier = Modifier.height(3.dp))
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Text(
+                            text = act.categoryName,
+                            style = MaterialTheme.typography.labelMedium,
+                            color = accent,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                        if (act.flexibility == ScheduleFlexibility.FIXED) {
+                            Icon(
+                                imageVector = Icons.Rounded.Lock,
+                                contentDescription = "Fixed",
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.size(13.dp)
+                            )
+                        }
+                        if (act.alarmEnabled) {
+                            Icon(
+                                imageVector = Icons.Rounded.Alarm,
+                                contentDescription = "Alarm",
+                                tint = ElectricViolet,
+                                modifier = Modifier.size(14.dp)
+                            )
+                        } else if (act.reminderMinutesBefore > 0) {
+                            Icon(
+                                imageVector = Icons.Rounded.Notifications,
+                                contentDescription = "Reminder",
+                                tint = CobaltBlue,
+                                modifier = Modifier.size(14.dp)
+                            )
+                        }
+                    }
                 }
-                if (act.alarmEnabled) {
+                IconButton(
+                    onClick = onToggleComplete,
+                    modifier = Modifier.testTag("toggle_activity_${act.id}")
+                ) {
                     Icon(
-                        imageVector = Icons.Rounded.Alarm,
-                        contentDescription = "Alarm enabled",
-                        tint = ElectricViolet,
-                        modifier = Modifier.size(18.dp)
-                    )
-                } else if (act.reminderMinutesBefore > 0) {
-                    Icon(
-                        imageVector = Icons.Rounded.Notifications,
-                        contentDescription = "Reminder enabled",
-                        tint = CobaltBlue,
-                        modifier = Modifier.size(18.dp)
+                        imageVector = if (instance.isCompleted) Icons.Rounded.CheckCircle else Icons.Rounded.RadioButtonUnchecked,
+                        contentDescription = if (instance.isCompleted) "Mark incomplete" else "Mark complete",
+                        tint = if (instance.isCompleted) MintGreen else accent
                     )
                 }
             }

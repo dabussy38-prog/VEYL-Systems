@@ -52,6 +52,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
@@ -66,6 +67,8 @@ import com.example.domain.scheduler.RecurrenceEngine
 import com.example.domain.time.DateTimeUtils
 import com.example.ui.components.CadenceCard
 import com.example.ui.components.ColorDot
+import com.example.ui.components.SectionEyebrow
+import com.example.ui.components.VerticalAccentBar
 import com.example.ui.theme.CobaltBlue
 import com.example.ui.theme.ElectricViolet
 import com.example.ui.theme.JetBrainsMono
@@ -91,23 +94,36 @@ fun PlannerScreen(
         modifier = Modifier
             .fillMaxSize()
             .testTag("planner_screen"),
-        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 96.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp)
+        contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 16.dp, bottom = 104.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        // Header + View Switcher
         item {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text(
-                        text = "Routine Planner",
-                        style = MaterialTheme.typography.headlineMedium
-                    )
-                    TextButton(onClick = { onSelectDate(state.todayEpochDay) }) {
-                        Text("Today")
+                    Column {
+                        SectionEyebrow("SCHEDULE & RECURRENCE")
+                        Text(
+                            text = "Routine Planner",
+                            style = MaterialTheme.typography.displaySmall
+                        )
+                    }
+                    Surface(
+                        color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.65f),
+                        shape = CircleShape,
+                        modifier = Modifier
+                            .clip(CircleShape)
+                            .clickable { onSelectDate(state.todayEpochDay) }
+                    ) {
+                        Text(
+                            text = "Today",
+                            style = MaterialTheme.typography.labelLarge,
+                            color = MaterialTheme.colorScheme.onPrimaryContainer,
+                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp)
+                        )
                     }
                 }
 
@@ -133,52 +149,57 @@ fun PlannerScreen(
 
         // Date Navigator
         item {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
+            CadenceCard(
+                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 6.dp),
+                modifier = Modifier.fillMaxWidth()
             ) {
-                IconButton(
-                    onClick = {
-                        val delta = when (state.plannerViewMode) {
-                            PlannerViewMode.DAILY -> -1L
-                            PlannerViewMode.WEEKLY -> -7L
-                            PlannerViewMode.MONTHLY -> -30L
-                        }
-                        onSelectDate(state.selectedDateEpochDay + delta)
-                    }
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Icon(Icons.AutoMirrored.Rounded.KeyboardArrowLeft, contentDescription = "Previous")
-                }
-
-                Text(
-                    text = when (state.plannerViewMode) {
-                        PlannerViewMode.DAILY -> DateTimeUtils.formatDateFull(state.selectedDateEpochDay)
-                        PlannerViewMode.WEEKLY -> {
-                            val mon = DateTimeUtils.startOfWeekMonday(state.selectedDateEpochDay)
-                            "${DateTimeUtils.formatDateCompact(mon).substringBefore(",")} – ${DateTimeUtils.formatDateCompact(mon + 6).substringBefore(",")}"
+                    IconButton(
+                        onClick = {
+                            val delta = when (state.plannerViewMode) {
+                                PlannerViewMode.DAILY -> -1L
+                                PlannerViewMode.WEEKLY -> -7L
+                                PlannerViewMode.MONTHLY -> -30L
+                            }
+                            onSelectDate(state.selectedDateEpochDay + delta)
                         }
-                        PlannerViewMode.MONTHLY -> "${DateTimeUtils.monthName(selectedCivil.month)} ${selectedCivil.year}"
-                    },
-                    style = MaterialTheme.typography.titleLarge
-                )
-
-                IconButton(
-                    onClick = {
-                        val delta = when (state.plannerViewMode) {
-                            PlannerViewMode.DAILY -> 1L
-                            PlannerViewMode.WEEKLY -> 7L
-                            PlannerViewMode.MONTHLY -> 30L
-                        }
-                        onSelectDate(state.selectedDateEpochDay + delta)
+                    ) {
+                        Icon(Icons.AutoMirrored.Rounded.KeyboardArrowLeft, contentDescription = "Previous")
                     }
-                ) {
-                    Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, contentDescription = "Next")
+
+                    Text(
+                        text = when (state.plannerViewMode) {
+                            PlannerViewMode.DAILY -> DateTimeUtils.formatDateFull(state.selectedDateEpochDay)
+                            PlannerViewMode.WEEKLY -> {
+                                val mon = DateTimeUtils.startOfWeekMonday(state.selectedDateEpochDay)
+                                "${DateTimeUtils.formatDateCompact(mon).substringBefore(",")} – ${DateTimeUtils.formatDateCompact(mon + 6).substringBefore(",")}"
+                            }
+                            PlannerViewMode.MONTHLY -> "${DateTimeUtils.monthName(selectedCivil.month)} ${selectedCivil.year}"
+                        },
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold
+                    )
+
+                    IconButton(
+                        onClick = {
+                            val delta = when (state.plannerViewMode) {
+                                PlannerViewMode.DAILY -> 1L
+                                PlannerViewMode.WEEKLY -> 7L
+                                PlannerViewMode.MONTHLY -> 30L
+                            }
+                            onSelectDate(state.selectedDateEpochDay + delta)
+                        }
+                    ) {
+                        Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, contentDescription = "Next")
+                    }
                 }
             }
         }
 
-        // Weekly Strip when WEEKLY
         if (state.plannerViewMode == PlannerViewMode.WEEKLY) {
             item {
                 val weekStart = DateTimeUtils.startOfWeekMonday(state.selectedDateEpochDay)
@@ -192,32 +213,45 @@ fun PlannerScreen(
                         val count = state.activities.count { RecurrenceEngine.occursOn(it, day) }
                         val isSelected = day == state.selectedDateEpochDay
                         val isToday = day == state.todayEpochDay
-                        Surface(
-                            shape = MaterialTheme.shapes.small,
-                            color = when {
-                                isSelected -> MaterialTheme.colorScheme.primary
-                                isToday -> MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f)
-                                else -> MaterialTheme.colorScheme.surfaceVariant
-                            },
+                        val tileShape = MaterialTheme.shapes.small
+                        Box(
                             modifier = Modifier
                                 .weight(1f)
+                                .clip(tileShape)
+                                .background(
+                                    when {
+                                        isSelected -> Brush.verticalGradient(listOf(ElectricViolet, CobaltBlue))
+                                        isToday -> Brush.verticalGradient(
+                                            listOf(
+                                                MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f),
+                                                MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f)
+                                            )
+                                        )
+                                        else -> Brush.verticalGradient(
+                                            listOf(
+                                                MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.85f),
+                                                MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.85f)
+                                            )
+                                        )
+                                    }
+                                )
                                 .clickable { onSelectDate(day) }
+                                .padding(vertical = 10.dp),
+                            contentAlignment = Alignment.Center
                         ) {
-                            Column(
-                                modifier = Modifier.padding(vertical = 10.dp),
-                                horizontalAlignment = Alignment.CenterHorizontally
-                            ) {
+                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                 Text(
                                     text = DateTimeUtils.dayOfWeekShort(offset + 1),
                                     style = MaterialTheme.typography.labelMedium,
-                                    color = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant
+                                    color = if (isSelected) Color.White else MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                                 Spacer(modifier = Modifier.height(4.dp))
                                 Text(
                                     text = "${civil.day}",
                                     fontFamily = JetBrainsMono,
                                     style = MaterialTheme.typography.titleMedium,
-                                    color = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onBackground
+                                    fontWeight = FontWeight.Bold,
+                                    color = if (isSelected) Color.White else MaterialTheme.colorScheme.onBackground
                                 )
                                 Spacer(modifier = Modifier.height(4.dp))
                                 Box(
@@ -227,7 +261,7 @@ fun PlannerScreen(
                                         .background(
                                             when {
                                                 count == 0 -> Color.Transparent
-                                                isSelected -> MaterialTheme.colorScheme.onPrimary
+                                                isSelected -> Color.White
                                                 else -> ElectricViolet
                                             }
                                         )
@@ -239,7 +273,6 @@ fun PlannerScreen(
             }
         }
 
-        // Monthly Calendar Grid when MONTHLY
         if (state.plannerViewMode == PlannerViewMode.MONTHLY) {
             item {
                 MonthlyCalendarGrid(
@@ -253,7 +286,6 @@ fun PlannerScreen(
             }
         }
 
-        // Day Activities Header
         item {
             val dayLabel = if (state.selectedDateEpochDay == state.todayEpochDay) {
                 "Today's Schedule"
@@ -272,7 +304,7 @@ fun PlannerScreen(
                 TextButton(onClick = onCreateActivity) {
                     Icon(Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(modifier = Modifier.width(4.dp))
-                    Text("Add Activity")
+                    Text("Add Block")
                 }
             }
         }
@@ -289,10 +321,10 @@ fun PlannerScreen(
                             .padding(vertical = 18.dp),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
-                        Text("No activities scheduled on this date", style = MaterialTheme.typography.titleMedium)
+                        Text("No activities scheduled", style = MaterialTheme.typography.titleMedium)
                         Spacer(modifier = Modifier.height(4.dp))
                         Text(
-                            "Tap here to add a one-time or recurring activity.",
+                            "Tap to create a one-time or recurring block for this day.",
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -315,14 +347,9 @@ fun PlannerScreen(
             }
         }
 
-        // Weekly Overview list when in WEEKLY mode
         if (state.plannerViewMode == PlannerViewMode.WEEKLY) {
             item {
-                Text(
-                    text = "Week Overview",
-                    style = MaterialTheme.typography.titleLarge,
-                    modifier = Modifier.padding(top = 6.dp)
-                )
+                SectionEyebrow("WEEKLY BREAKDOWN")
             }
             val weekStart = DateTimeUtils.startOfWeekMonday(state.selectedDateEpochDay)
             items((0 until 7).toList(), key = { "week_summary_$it" }) { offset ->
@@ -338,12 +365,12 @@ fun PlannerScreen(
                             style = MaterialTheme.typography.titleMedium,
                             color = if (day == state.selectedDateEpochDay) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onBackground
                         )
-                        Spacer(modifier = Modifier.height(6.dp))
+                        Spacer(modifier = Modifier.height(8.dp))
                         dayInstances.forEach { inst ->
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .padding(vertical = 2.dp),
+                                    .padding(vertical = 3.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 ColorDot(inst.activity.colorArgb, sizeDp = 8)
@@ -354,7 +381,7 @@ fun PlannerScreen(
                                     style = MaterialTheme.typography.bodyMedium,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
-                                Spacer(modifier = Modifier.width(8.dp))
+                                Spacer(modifier = Modifier.width(10.dp))
                                 Text(
                                     text = inst.activity.title,
                                     style = MaterialTheme.typography.bodyMedium,
@@ -380,7 +407,7 @@ private fun MonthlyCalendarGrid(
     onSelectDay: (Long) -> Unit
 ) {
     val firstDayEpoch = DateTimeUtils.toEpochDay(year, month, 1)
-    val firstDow = DateTimeUtils.dayOfWeekIso(firstDayEpoch) // 1..7
+    val firstDow = DateTimeUtils.dayOfWeekIso(firstDayEpoch)
     val totalDays = DateTimeUtils.daysInMonth(year, month)
     val leadingBlanks = firstDow - 1
     val cells = leadingBlanks + totalDays
@@ -423,14 +450,19 @@ private fun MonthlyCalendarGrid(
                                 .clip(MaterialTheme.shapes.small)
                                 .background(
                                     when {
-                                        isSelected -> MaterialTheme.colorScheme.primary
-                                        isToday -> MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f)
-                                        else -> Color.Transparent
+                                        isSelected -> Brush.linearGradient(listOf(ElectricViolet, CobaltBlue))
+                                        isToday -> Brush.linearGradient(
+                                            listOf(
+                                                MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f),
+                                                MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f)
+                                            )
+                                        )
+                                        else -> Brush.linearGradient(listOf(Color.Transparent, Color.Transparent))
                                     }
                                 )
                                 .border(
                                     width = if (isToday && !isSelected) 1.dp else 0.dp,
-                                    color = if (isToday && !isSelected) MaterialTheme.colorScheme.primary else Color.Transparent,
+                                    color = if (isToday && !isSelected) ElectricViolet else Color.Transparent,
                                     shape = MaterialTheme.shapes.small
                                 )
                                 .clickable { onSelectDay(dayEpoch) },
@@ -442,14 +474,14 @@ private fun MonthlyCalendarGrid(
                                     fontFamily = JetBrainsMono,
                                     style = MaterialTheme.typography.bodyMedium,
                                     fontWeight = if (isSelected || isToday) FontWeight.Bold else FontWeight.Normal,
-                                    color = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onBackground
+                                    color = if (isSelected) Color.White else MaterialTheme.colorScheme.onBackground
                                 )
                                 if (hasActivities) {
                                     Box(
                                         modifier = Modifier
                                             .size(5.dp)
                                             .clip(CircleShape)
-                                            .background(if (isSelected) MaterialTheme.colorScheme.onPrimary else ElectricViolet)
+                                            .background(if (isSelected) Color.White else ElectricViolet)
                                     )
                                 }
                             }
@@ -474,24 +506,24 @@ private fun PlannerActivityCard(
     onDelete: () -> Unit
 ) {
     val act = instance.activity
+    val accent = Color(act.colorArgb)
     var menuExpanded by remember { mutableStateOf(false) }
 
     CadenceCard(
         onClick = onEdit,
-        borderColor = if (instance.isCompleted) MintGreen.copy(alpha = 0.4f) else Color(act.colorArgb).copy(alpha = 0.4f),
+        borderColor = if (instance.isCompleted) MintGreen.copy(alpha = 0.35f) else null,
+        contentPadding = PaddingValues(start = 14.dp, end = 6.dp, top = 12.dp, bottom = 12.dp),
         modifier = Modifier.fillMaxWidth()
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.Top
         ) {
-            IconButton(onClick = onToggleComplete) {
-                Icon(
-                    imageVector = if (instance.isCompleted) Icons.Rounded.CheckCircle else Icons.Rounded.RadioButtonUnchecked,
-                    contentDescription = if (instance.isCompleted) "Completed" else "Complete activity",
-                    tint = if (instance.isCompleted) MintGreen else Color(act.colorArgb)
-                )
-            }
+            VerticalAccentBar(
+                color = if (instance.isCompleted) MintGreen else accent,
+                height = 54.dp
+            )
+            Spacer(modifier = Modifier.width(12.dp))
 
             Column(modifier = Modifier.weight(1f)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -506,37 +538,38 @@ private fun PlannerActivityCard(
                             imageVector = Icons.Rounded.Lock,
                             contentDescription = "Fixed",
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.size(16.dp)
+                            modifier = Modifier.size(15.dp)
                         )
                     }
                 }
 
-                Spacer(modifier = Modifier.height(4.dp))
+                Spacer(modifier = Modifier.height(3.dp))
                 Text(
-                    text = DateTimeUtils.formatTimeRange(act.startMinute, act.endMinute, use24Hour),
+                    text = "${DateTimeUtils.formatTimeRange(act.startMinute, act.endMinute, use24Hour)} • ${DateTimeUtils.formatDurationMinutes(act.durationMinutes)}",
                     fontFamily = JetBrainsMono,
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
 
-                Spacer(modifier = Modifier.height(6.dp))
+                Spacer(modifier = Modifier.height(8.dp))
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     Surface(
-                        color = Color(act.colorArgb).copy(alpha = 0.16f),
-                        shape = MaterialTheme.shapes.small
+                        color = accent.copy(alpha = 0.16f),
+                        shape = CircleShape
                     ) {
                         Text(
                             text = act.categoryName,
                             style = MaterialTheme.typography.labelMedium,
-                            color = Color(act.colorArgb),
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
+                            color = accent,
+                            fontWeight = FontWeight.SemiBold,
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 3.dp)
                         )
                     }
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Rounded.Repeat, contentDescription = null, modifier = Modifier.size(14.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Icon(Icons.Rounded.Repeat, contentDescription = null, modifier = Modifier.size(13.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
                         Spacer(modifier = Modifier.width(3.dp))
                         Text(
                             text = act.recurrence.describe(),
@@ -562,7 +595,7 @@ private fun PlannerActivityCard(
                     )
                 }
                 if (act.notes.isNotBlank()) {
-                    Spacer(modifier = Modifier.height(4.dp))
+                    Spacer(modifier = Modifier.height(3.dp))
                     Text(
                         text = "Notes: ${act.notes}",
                         style = MaterialTheme.typography.bodyMedium,
@@ -571,6 +604,14 @@ private fun PlannerActivityCard(
                         overflow = TextOverflow.Ellipsis
                     )
                 }
+            }
+
+            IconButton(onClick = onToggleComplete) {
+                Icon(
+                    imageVector = if (instance.isCompleted) Icons.Rounded.CheckCircle else Icons.Rounded.RadioButtonUnchecked,
+                    contentDescription = if (instance.isCompleted) "Completed" else "Complete activity",
+                    tint = if (instance.isCompleted) MintGreen else accent
+                )
             }
 
             Box {

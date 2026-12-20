@@ -32,7 +32,7 @@ private val CadenceDarkColorScheme = darkColorScheme(
     surfaceContainerHigh = CharcoalElevated,
     surfaceContainerHighest = CharcoalBorder,
     outline = CharcoalBorder,
-    outlineVariant = Color(0xFF23273A),
+    outlineVariant = Color(0xFF1F2437),
     error = CoralRed,
     onError = Color.White
 )
@@ -60,16 +60,16 @@ private val CadenceLightColorScheme = lightColorScheme(
     surfaceContainerHigh = LightSurfaceElevated,
     surfaceContainerHighest = LightBorder,
     outline = LightBorder,
-    outlineVariant = Color(0xFFE5E7EB),
+    outlineVariant = Color(0xFFE2E8F0),
     error = CoralRed,
     onError = Color.White
 )
 
 val CadenceShapes = Shapes(
-    small = RoundedCornerShape(10.dp),
-    medium = RoundedCornerShape(16.dp),
-    large = RoundedCornerShape(22.dp),
-    extraLarge = RoundedCornerShape(28.dp)
+    small = RoundedCornerShape(12.dp),
+    medium = RoundedCornerShape(18.dp),
+    large = RoundedCornerShape(24.dp),
+    extraLarge = RoundedCornerShape(30.dp)
 )
 
 @Composable

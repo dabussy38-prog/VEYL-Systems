@@ -14,10 +14,13 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -50,42 +53,141 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.example.alarm.NotificationHelper
 import com.example.domain.time.DateTimeUtils
 import com.example.ui.theme.AmberGold
+import com.example.ui.theme.CobaltBlue
+import com.example.ui.theme.ElectricViolet
+import com.example.ui.theme.GlassBottomEdge
+import com.example.ui.theme.GlassTopHighlight
 import com.example.ui.theme.MintGreen
 import java.util.TimeZone
+
+/**
+ * Atmospheric background canvas adding subtle radial violet/blue light pools on dark obsidian
+ * and clean soft washes on light theme so screens never feel flat or generic.
+ */
+@Composable
+fun AmbientBackdrop(
+    modifier: Modifier = Modifier,
+    content: @Composable BoxScope.() -> Unit
+) {
+    val bgColor = MaterialTheme.colorScheme.background
+    val isDark = bgColor.luminance() < 0.5f
+    Box(
+        modifier = modifier
+            .fillMaxSize()
+            .background(bgColor)
+            .drawBehind {
+                if (isDark) {
+                    drawCircle(
+                        brush = Brush.radialGradient(
+                            colors = listOf(
+                                ElectricViolet.copy(alpha = 0.14f),
+                                Color.Transparent
+                            ),
+                            center = Offset(size.width * 0.85f, size.height * 0.06f),
+                            radius = size.width * 0.85f
+                        ),
+                        radius = size.width * 0.85f,
+                        center = Offset(size.width * 0.85f, size.height * 0.06f)
+                    )
+                    drawCircle(
+                        brush = Brush.radialGradient(
+                            colors = listOf(
+                                CobaltBlue.copy(alpha = 0.10f),
+                                Color.Transparent
+                            ),
+                            center = Offset(size.width * 0.12f, size.height * 0.24f),
+                            radius = size.width * 0.7f
+                        ),
+                        radius = size.width * 0.7f,
+                        center = Offset(size.width * 0.12f, size.height * 0.24f)
+                    )
+                } else {
+                    drawCircle(
+                        brush = Brush.radialGradient(
+                            colors = listOf(
+                                ElectricViolet.copy(alpha = 0.07f),
+                                Color.Transparent
+                            ),
+                            center = Offset(size.width * 0.88f, size.height * 0.05f),
+                            radius = size.width * 0.8f
+                        ),
+                        radius = size.width * 0.8f,
+                        center = Offset(size.width * 0.88f, size.height * 0.05f)
+                    )
+                }
+            },
+        content = content
+    )
+}
 
 @Composable
 fun CadenceCard(
     modifier: Modifier = Modifier,
     onClick: (() -> Unit)? = null,
-    borderColor: Color = MaterialTheme.colorScheme.outlineVariant,
-    containerColor: Color = MaterialTheme.colorScheme.surfaceVariant,
+    borderColor: Color? = null,
+    containerColor: Color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.88f),
+    contentPadding: PaddingValues = PaddingValues(16.dp),
     content: @Composable ColumnScope.() -> Unit
 ) {
-    val cardModifier = if (onClick != null) {
-        modifier.clickable(onClick = onClick)
+    val isDark = MaterialTheme.colorScheme.background.luminance() < 0.5f
+    val borderBrush = if (borderColor != null) {
+        Brush.verticalGradient(listOf(borderColor, borderColor.copy(alpha = 0.35f)))
+    } else if (isDark) {
+        Brush.verticalGradient(listOf(GlassTopHighlight, GlassBottomEdge))
     } else {
-        modifier
+        Brush.verticalGradient(
+            listOf(
+                MaterialTheme.colorScheme.outlineVariant,
+                MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f)
+            )
+        )
     }
+
+    val shape = MaterialTheme.shapes.medium
+    val baseModifier = modifier
+        .clip(shape)
+        .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
+
     Card(
-        modifier = cardModifier,
-        shape = MaterialTheme.shapes.medium,
+        modifier = baseModifier,
+        shape = shape,
         colors = CardDefaults.cardColors(containerColor = containerColor),
-        border = BorderStroke(1.dp, borderColor),
+        border = BorderStroke(1.dp, borderBrush),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
         Column(
-            modifier = Modifier.padding(16.dp),
+            modifier = Modifier.padding(contentPadding),
             content = content
         )
     }
+}
+
+@Composable
+fun SectionEyebrow(
+    text: String,
+    color: Color = MaterialTheme.colorScheme.primary
+) {
+    Text(
+        text = text.uppercase(),
+        style = MaterialTheme.typography.labelMedium,
+        fontWeight = FontWeight.Bold,
+        letterSpacing = 1.2.sp,
+        color = color
+    )
 }
 
 @Composable
@@ -126,6 +228,21 @@ fun ColorDot(colorArgb: Long, sizeDp: Int = 10) {
             .size(sizeDp.dp)
             .clip(CircleShape)
             .background(Color(colorArgb))
+    )
+}
+
+@Composable
+fun VerticalAccentBar(color: Color, height: Dp = 36.dp) {
+    Box(
+        modifier = Modifier
+            .width(3.5.dp)
+            .height(height)
+            .clip(CircleShape)
+            .background(
+                Brush.verticalGradient(
+                    listOf(color, color.copy(alpha = 0.45f))
+                )
+            )
     )
 }
 
@@ -273,22 +390,40 @@ fun PermissionStatusCard(
     }
 
     CadenceCard(
-        borderColor = if (hasNotif && hasExact) MintGreen.copy(alpha = 0.4f) else AmberGold.copy(alpha = 0.5f)
+        borderColor = if (hasNotif && hasExact) MintGreen.copy(alpha = 0.45f) else AmberGold.copy(alpha = 0.55f),
+        containerColor = if (hasNotif && hasExact) {
+            MintGreen.copy(alpha = 0.08f)
+        } else {
+            AmberGold.copy(alpha = 0.08f)
+        }
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(
-                imageVector = if (hasNotif && hasExact) Icons.Rounded.CheckCircle else Icons.Rounded.WarningAmber,
-                contentDescription = null,
-                tint = if (hasNotif && hasExact) MintGreen else AmberGold
-            )
-            Spacer(modifier = Modifier.width(10.dp))
+            Box(
+                modifier = Modifier
+                    .size(38.dp)
+                    .clip(MaterialTheme.shapes.small)
+                    .background((if (hasNotif && hasExact) MintGreen else AmberGold).copy(alpha = 0.16f)),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = if (hasNotif && hasExact) Icons.Rounded.CheckCircle else Icons.Rounded.WarningAmber,
+                    contentDescription = null,
+                    tint = if (hasNotif && hasExact) MintGreen else AmberGold,
+                    modifier = Modifier.size(20.dp)
+                )
+            }
+            Spacer(modifier = Modifier.width(12.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = if (hasNotif && hasExact) "Alarms & Notifications Ready" else "Permissions Recommended",
+                    text = if (hasNotif && hasExact) "Alarms & Notifications Ready" else "Enable Reliable Alarms",
                     style = MaterialTheme.typography.titleMedium
                 )
                 Text(
-                    text = "Android requires Notification permission for reminders and Exact Alarm access so routine alarms fire on time even when the app is closed.",
+                    text = if (hasNotif && hasExact) {
+                        "Reminders and exact alarms are active even when the app is closed."
+                    } else {
+                        "Grant Notification and Exact Alarm permissions so scheduled routines ring on time."
+                    },
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -309,7 +444,7 @@ fun PermissionStatusCard(
                             .testTag("grant_notifications_button"),
                         colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
                     ) {
-                        Icon(Icons.Rounded.NotificationsActive, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Icon(Icons.Rounded.NotificationsActive, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(modifier = Modifier.width(6.dp))
                         Text("Allow Alerts")
                     }
@@ -324,7 +459,7 @@ fun PermissionStatusCard(
                             .weight(1f)
                             .testTag("grant_exact_alarm_button")
                     ) {
-                        Icon(Icons.Rounded.Alarm, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Icon(Icons.Rounded.Alarm, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(modifier = Modifier.width(6.dp))
                         Text("Exact Alarms")
                     }
@@ -340,7 +475,7 @@ fun PermissionBadgeRow(
     hasExact: Boolean
 ) {
     Row(
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
         modifier = Modifier.fillMaxWidth()
     ) {
         Surface(
@@ -349,7 +484,7 @@ fun PermissionBadgeRow(
             modifier = Modifier.weight(1f)
         ) {
             Row(
-                modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
+                modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Icon(
@@ -358,9 +493,9 @@ fun PermissionBadgeRow(
                     tint = if (hasNotif) MintGreen else AmberGold,
                     modifier = Modifier.size(16.dp)
                 )
-                Spacer(modifier = Modifier.width(6.dp))
+                Spacer(modifier = Modifier.width(8.dp))
                 Text(
-                    text = if (hasNotif) "Alerts On" else "Alerts Off",
+                    text = if (hasNotif) "Notifications On" else "Alerts Needed",
                     style = MaterialTheme.typography.labelMedium,
                     fontWeight = FontWeight.SemiBold,
                     color = if (hasNotif) MintGreen else AmberGold
@@ -373,7 +508,7 @@ fun PermissionBadgeRow(
             modifier = Modifier.weight(1f)
         ) {
             Row(
-                modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
+                modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Icon(
@@ -382,7 +517,7 @@ fun PermissionBadgeRow(
                     tint = if (hasExact) MintGreen else AmberGold,
                     modifier = Modifier.size(16.dp)
                 )
-                Spacer(modifier = Modifier.width(6.dp))
+                Spacer(modifier = Modifier.width(8.dp))
                 Text(
                     text = if (hasExact) "Exact Alarms" else "Inexact Mode",
                     style = MaterialTheme.typography.labelMedium,
